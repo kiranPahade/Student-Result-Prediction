@@ -1,0 +1,328 @@
+Project: Student Result Prediction
+
+
+In Dataset we have Two features
+
+1----> Study Hours
+2---->Practice Hours
+
+
+
+Target=  0(Fail)  1(Pass)
+
+
+
+
+step1   -------> Import All libraries
+
+import numpy as np
+import pandas as pd
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.preprocessing import StandardScaler
+
+from sklearn.neural_network import MLPClassifier
+
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    classification_report
+)
+
+
+
+	student Dataset
+---------------------------
+data = {
+    "Study_Hours": [
+        1, 2, 3, 4, 5,
+        6, 7, 8, 2, 3,
+        4, 5, 6, 7, 8,
+        1, 2, 3, 6, 7
+    ],
+
+    "Practice_Hours": [
+        1, 1, 2, 2, 3,
+        3, 4, 4, 2, 3,
+        3, 4, 4, 5, 5,
+        1, 2, 1, 5, 4
+    ],
+
+    "Result": [
+        0, 0, 0, 0, 0,
+        1, 1, 1, 0, 0,
+        0, 1, 1, 1, 1,
+        0, 0, 0, 1, 1
+    ]
+}
+
+df = pd.DataFrame(data)
+
+print(df)
+
+
+
+	Understand the Dataset		
+-------------------------------------
+print(df.head())
+
+print(df.shape)
+
+print(df.info())
+
+print(df.describe())
+
+print(df.isnull().sum())
+
+
+
+		Separate Input and Output
+------------------------------------------------------------------
+
+
+X = df[["Study_Hours", "Practice_Hours"]]
+
+y = df["Result"]
+
+
+
+
+			Train Test Split 
+-------------------------------------------------------------------------
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y        (Here we can Balance Both Train and test data)
+)
+
+
+
+
+		Feature Scaling (StandardScaler)
+-------------------------------------------------------------------
+
+Here might be studyhours  and Practicehours value will be different 
+
+so it should not effected in neural network so that's y we are useing StandardScaler
+
+
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+
+X_test_scaled = scaler.transform(X_test)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			MLP Model Creations
+------------------------------------------------------------------------------------
+
+model = MLPClassifier(
+    hidden_layer_sizes=(8, 4),
+    activation="relu",
+    solver="adam",
+    learning_rate_init=0.01,
+    max_iter=1000,
+    random_state=42
+)
+
+
+model.fit(X_train_scaled, y_train)
+
+
+print("Weights:")
+print(model.coefs_)
+
+print("Biases:")
+print(model.intercepts_)
+
+print("Iterations:")
+print(model.n_iter_)
+
+print("Loss:")
+print(model.loss_)
+
+print("Loss Curve:")
+print(model.loss_curve_)
+
+
+y_pred = model.predict(X_test_scaled)
+
+print(y_pred)
+
+
+			Evaluate Model
+---------------------------------------------------------------------------------------
+accuracy = accuracy_score(y_test, y_pred)
+
+print("Accuracy:", accuracy)
+
+print("Accuracy Percentage:", accuracy * 100)
+
+
+
+
+		Classification Report
+---------------------------------------------------------------------------
+
+
+print(classification_report(y_test, y_pred))
+
+
+
+
+		Confusion Matrix
+-------------------------------------------------------------------------
+cm = confusion_matrix(y_test, y_pred)
+
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    cmap="Blues",
+    xticklabels=["Fail", "Pass"],
+    yticklabels=["Fail", "Pass"]
+)
+
+plt.xlabel("Predicted Output")
+plt.ylabel("Actual Output")
+
+plt.title("MLP Confusion Matrix")
+
+plt.show()
+
+
+
+                 Loss curve
+----------------------------------------------------------------
+
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    model.loss_curve_,
+    label="Training Loss"
+)
+
+plt.xlabel("Iterations")
+plt.ylabel("Loss")
+
+plt.title("MLP Training Loss Curve")
+
+plt.legend()
+
+plt.grid()
+
+plt.show()
+
+
+
+ Predict New Students
+--------------------------------------------------------------------
+
+
+new_student = [[6, 4]]
+
+new_student_scaled = scaler.transform(new_student)
+
+prediction = model.predict(new_student_scaled)
+
+probability = model.predict_proba(new_student_scaled)
+
+print("Prediction:", prediction)
+
+print("Probability:", probability)
+
+if prediction[0] == 1:
+    print("Student Result: PASS")
+else:
+    print("Student Result: FAIL")
+
+
+
+
+
+
+Note if we want you can check 
+
+activation="identity"  ----------------->(Linear activation)
+
+activation="logistic" ------------------> (sigmoid) range 0 to 1
+
+activation="tanh"   -------------------->range  -1 to 1
+
+activation="relu"   --------------------->max (0,x)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
